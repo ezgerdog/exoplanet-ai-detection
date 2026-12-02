@@ -196,9 +196,7 @@ A preprocessed TESS-related dataset included with the repository.
 
 ### `requirements.txt`
 
-Contains the Python dependencies required to run the application.
-
-> Note: The current filename contains a spelling error. Renaming it to `requirements.txt` is recommended.
+Contains the Python dependencies required to run the application. `pyodbc` is optional and only needed for SQL Server matching.
 
 ## Prediction Workflow
 
@@ -447,22 +445,20 @@ Debug mode is off by default. Optional environment variables:
 | `FLASK_DEBUG` | Set to `1` to enable debug mode during local development | `0` |
 | `FLASK_HOST` | Interface to bind (use `0.0.0.0` to expose on the network) | `127.0.0.1` |
 | `PORT` | Port number | `5000` |
+| `EXODEEP_DB_CONNECTION` | Optional ODBC connection string for SQL Server matching | not set |
 
 ## Optional SQL Server Configuration
 
 SQL Server integration is optional. When no database connection is available, the application continues using the AI model.
 
-Edit the connection settings inside `get_db_connection()`:
+To enable it, install `pyodbc` and the system ODBC driver, then set one environment variable with your connection string:
 
-```python
-connection_string = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=your_server_name;"
-    "DATABASE=ExoplanetDB;"
-    "UID=your_username;"
-    "PWD=your_password"
-)
+```bash
+pip install pyodbc
+export EXODEEP_DB_CONNECTION="DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost;DATABASE=ExoplanetDB;UID=your_username;PWD=your_password"
 ```
+
+If the variable is not set, or `pyodbc` / the ODBC driver is missing, the app skips database matching and starts normally.
 
 The application expects a table named:
 
@@ -609,19 +605,6 @@ Because the repository does not currently include a complete training notebook o
 - Add prediction history
 - Add deployment instructions
 - Add screenshots of the web interface
-
-## Environment Variable Example
-
-A safer database configuration could use environment variables:
-
-```env
-DB_DRIVER=ODBC Driver 17 for SQL Server
-DB_SERVER=localhost
-DB_NAME=ExoplanetDB
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
-FLASK_DEBUG=false
-```
 
 ## Scientific Disclaimer
 

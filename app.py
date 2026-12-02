@@ -5,7 +5,10 @@ from flask_cors import CORS
 import pandas as pd
 import numpy as np
 from tensorflow import keras
-import pyodbc
+try:
+    import pyodbc  # Optional: only needed for SQL Server matching
+except ImportError:  # pyodbc or the system ODBC library is not installed
+    pyodbc = None
 import pickle
 import json
 from datetime import datetime
@@ -48,16 +51,20 @@ print("="*60 + "\n")
 # 2. SQL SERVER CONNECTION (Optional)
 # ===========================================
 def get_db_connection():
+    """Return a SQL Server connection, or None when matching is disabled.
+
+    Database matching is optional. It is enabled only when the
+    EXODEEP_DB_CONNECTION environment variable holds an ODBC connection
+    string, e.g.:
+      DRIVER={ODBC Driver 17 for SQL Server};SERVER=...;DATABASE=ExoplanetDB;UID=...;PWD=...
+    Without it the app uses the AI model alone.
+    """
+    connection_string = os.environ.get('EXODEEP_DB_CONNECTION')
+    if pyodbc is None or not connection_string:
+        return None
     try:
-        connection_string = (
-            'DRIVER={ODBC Driver 17 for SQL Server};'
-            'SERVER=your_server_name;'
-            'DATABASE=ExoplanetDB;'
-            'UID=your_username;'
-            'PWD=your_password'
-        )
-        return pyodbc.connect(connection_string)
-    except:
+        return pyodbc.connect(connection_string, timeout=5)
+    except Exception:
         return None
 
 # ===========================================
@@ -179,7 +186,8 @@ def upload_page():
 
 @app.route('/result')
 def result_page():
-    return render_template('result.html')
+    # Results are rendered after a prediction; there is nothing to show here directly.
+    return redirect(url_for('data_page'))
 
 # ===========================================
 # 6. SINGLE PREDICTION FROM FORM
